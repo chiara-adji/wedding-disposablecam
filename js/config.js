@@ -12,9 +12,9 @@ export const CONFIG = {
   EVENT_TOKEN: 'CA191226',
 
   // Batas per HP
-  PHOTO_LIMIT: 20,
-  VIDEO_LIMIT: 10,
-  VIDEO_MAX_SECONDS: 30,
+  PHOTO_LIMIT: 40,
+  VIDEO_LIMIT: 20,
+  VIDEO_MAX_SECONDS: 0, // 0 = tanpa batas waktu
 
   // Galeri bersama: tamu bisa melihat foto & video semua tamu (tab "All guests" di Memories).
   // Matikan (false) kalau tidak jadi dipakai. Butuh fungsi bukaGaleri() sudah dijalankan di Apps Script.

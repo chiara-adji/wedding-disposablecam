@@ -109,7 +109,7 @@ function setFilter(id) {
 
 function renderTexts() {
   leftEl.textContent = t('video.left', { n: left() });
-  maxLenEl.textContent = t('video.maxLen', { n: CONFIG.VIDEO_MAX_SECONDS });
+  maxLenEl.textContent = MAX_MS ? t('video.maxLen', { n: CONFIG.VIDEO_MAX_SECONDS }) : t('video.noLimit');
   root.classList.toggle('is-empty', left() === 0);
   renderRecUi();
 }
@@ -117,10 +117,19 @@ function renderTexts() {
 function renderRecUi() {
   const rec = recording();
   root.classList.toggle('is-recording', rec);
-  const remaining = Math.max(0, Math.ceil((MAX_MS - state.elapsed) / 1000));
-  recLabel.textContent = rec ? t('video.recording', { s: remaining }) : t('video.label');
-  recLeftEl.textContent = rec ? `● ${remaining}s` : '';
-  ring.style.strokeDashoffset = String(100 - Math.min(100, (state.elapsed / MAX_MS) * 100));
+  if (MAX_MS) {
+    const remaining = Math.max(0, Math.ceil((MAX_MS - state.elapsed) / 1000));
+    recLabel.textContent = rec ? t('video.recording', { s: remaining }) : t('video.label');
+    recLeftEl.textContent = rec ? `● ${remaining}s` : '';
+    ring.style.strokeDashoffset = String(100 - Math.min(100, (state.elapsed / MAX_MS) * 100));
+  } else {
+    // tanpa batas waktu: hitung maju (0:42), cincin berputar tiap 60 detik
+    const sec = Math.floor(state.elapsed / 1000);
+    const clock = `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+    recLabel.textContent = rec ? t('video.recordingUp', { t: clock }) : t('video.label');
+    recLeftEl.textContent = rec ? `● ${clock}` : '';
+    ring.style.strokeDashoffset = String(rec ? 100 - ((state.elapsed % 60000) / 60000) * 100 : 100);
+  }
 }
 
 function renderZoom() {
@@ -347,7 +356,7 @@ function startRecording() {
   recorder.ondataavailable = (e) => e.data && e.data.size && state.chunks.push(e.data);
   recorder.start(1000);
   state.recStart = performance.now();
-  state.stopTimer = setTimeout(() => stopRecording(), MAX_MS);
+  if (MAX_MS) state.stopTimer = setTimeout(() => stopRecording(), MAX_MS);
   if (navigator.vibrate) navigator.vibrate(40);
   renderRecUi();
 }
